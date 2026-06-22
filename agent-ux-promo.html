@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-palette="gold" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智能体体验设计原则 × Agent UX Audit</title>
+<style>
+  /* 四主题 · 沿用《信任…》设计系统（黑金/科技蓝 × 浅色/深色） */
+  :root {
+    --bg:#faf9f6; --card:#ffffff; --border:#e5e0d8; --text:#111009; --text2:#4a4640; --text3:#9a9488;
+    --accent:#9a7a42; --accent-soft:rgba(154,122,66,.10); --tag-bg:#f3f1ec;
+    --green:#22a35a; --green-soft:#e7f6ee;
+    --shadow:0 2px 16px rgba(20,30,50,.06),0 1px 4px rgba(0,0,0,.05);
+    --shadow-lg:0 8px 40px rgba(20,30,50,.10),0 2px 8px rgba(0,0,0,.06);
+  }
+  [data-theme="dark"] {
+    --bg:#100f0a; --card:#171510; --border:#242018; --text:#eae5da; --text2:#b3ac9e; --text3:#6b6558;
+    --accent:#c4954a; --accent-soft:rgba(196,149,74,.12); --tag-bg:#1a1815;
+    --green:#48c486; --green-soft:#15291f;
+    --shadow:0 2px 16px rgba(0,0,0,.4); --shadow-lg:0 8px 40px rgba(0,0,0,.5);
+  }
+  [data-palette="blue"] {
+    --bg:#f6f8fc; --card:#ffffff; --border:#dbe3ef; --text:#0e1726; --text2:#3b4a61; --text3:#5d6d85;
+    --accent:#1d4ed8; --accent-soft:rgba(37,99,235,.10); --tag-bg:#eaf0f8;
+  }
+  [data-palette="blue"][data-theme="dark"] {
+    --bg:#0b1220; --card:#121b2e; --border:#233049; --text:#e6ecf5; --text2:#a3b2c9; --text3:#7d8da8;
+    --accent:#5e9eff; --accent-soft:rgba(94,158,255,.12); --tag-bg:#182441;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif;
+    line-height: 1.6;
+    transition: background 0.2s, color 0.2s;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px 48px;
+  }
+
+  /* Theme toggle */
+  .theme-btn {
+    position: fixed; top: 14px; right: 16px; z-index: 99;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 5px 26px 5px 13px; cursor: pointer;
+    font-size: 12px; color: var(--text2); font-family: inherit; font-weight: 600;
+    transition: all 0.2s; box-shadow: var(--shadow);
+    appearance: none; -webkit-appearance: none;
+    background-image: linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+    background-position: calc(100% - 14px) 55%, calc(100% - 10px) 55%; background-size: 4px 4px; background-repeat: no-repeat;
+  }
+  .theme-btn:hover { color: var(--text); border-color: var(--accent); }
+  .theme-btn option { background: var(--card); color: var(--text); }
+  .home-link {
+    position: fixed; top: 14px; left: 16px; z-index: 99;
+    background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+    padding: 5px 13px; font-size: 12px; font-weight: 600; color: var(--text2); text-decoration: none;
+    box-shadow: var(--shadow); transition: all 0.2s;
+  }
+  .home-link:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* Wrapper */
+  .wrapper { width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 16px; }
+
+  /* Header card */
+  .header-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px 32px 28px;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    overflow: hidden;
+  }
+  .header-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 55%, var(--card)));
+  }
+  .eyebrow {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+    color: var(--accent); text-transform: uppercase; margin-bottom: 10px;
+  }
+  .header-card h1 {
+    font-size: 28px; font-weight: 800; line-height: 1.25;
+    margin-bottom: 12px; letter-spacing: -0.02em;
+  }
+  .header-card .subtitle {
+    font-size: 14px; color: var(--text2); line-height: 1.7; margin-bottom: 20px;
+  }
+  .header-meta {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .meta-tag {
+    background: var(--tag-bg); color: var(--accent);
+    font-size: 12px; font-weight: 500;
+    padding: 4px 12px; border-radius: 20px;
+    border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+
+  /* Principles grid */
+  .section-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    color: var(--text3); text-transform: uppercase; padding: 0 4px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .p-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 14px 12px;
+    box-shadow: var(--shadow);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .p-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .p-icon { font-size: 22px; margin-bottom: 8px; display: block; }
+  .p-name { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .p-desc { font-size: 11px; color: var(--text2); line-height: 1.5; }
+  .p-count { font-size: 10px; color: var(--text3); margin-top: 8px; }
+
+  /* Audit section */
+  .audit-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px 24px 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .audit-icon-wrap {
+    width: 52px; height: 52px; border-radius: 14px;
+    background: var(--accent-soft);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; flex-shrink: 0;
+  }
+  .audit-body { flex: 1; min-width: 0; }
+  .audit-tag {
+    display: inline-block;
+    background: var(--green-soft); color: var(--green);
+    font-size: 10px; font-weight: 700; padding: 2px 8px;
+    border-radius: 10px; margin-bottom: 6px;
+    border: 1px solid rgba(34,197,94,0.2);
+  }
+  .audit-body h3 { font-size: 16px; font-weight: 700; margin-bottom: 5px; }
+  .audit-body p { font-size: 13px; color: var(--text2); line-height: 1.6; margin-bottom: 12px; }
+  .audit-features {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;
+  }
+  .audit-feat {
+    font-size: 11px; color: var(--text2);
+    background: var(--tag-bg);
+    padding: 3px 10px; border-radius: 10px;
+  }
+
+  /* CTA buttons */
+  .cta-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 10px 20px; border-radius: 10px;
+    font-size: 13px; font-weight: 600;
+    text-decoration: none; transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--accent); color: #fff;
+    box-shadow: 0 2px 12px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 4px 18px color-mix(in srgb, var(--accent) 45%, transparent); }
+  .btn-secondary {
+    background: var(--tag-bg); color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+  .btn-secondary:hover { background: var(--accent-soft); transform: translateY(-1px); }
+
+  /* Report preview strip */
+  .preview-strip {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+    display: flex; gap: 16px; align-items: center;
+  }
+  .preview-scores { display: flex; gap: 12px; flex-shrink: 0; }
+  .score-chip {
+    text-align: center;
+  }
+  .score-chip .num { font-size: 22px; font-weight: 800; }
+  .score-chip .lbl { font-size: 10px; color: var(--text3); }
+  .preview-text { flex: 1; min-width: 0; }
+  .preview-text .title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .preview-text .desc { font-size: 12px; color: var(--text2); }
+  .verdict {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 600;
+    padding: 5px 12px; border-radius: 20px;
+    flex-shrink: 0;
+  }
+  .verdict.fail { background: rgba(252,129,129,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.2); }
+
+  /* Footer */
+  .footer-note {
+    text-align: center; font-size: 11px; color: var(--text3);
+    padding: 4px 0;
+  }
+
+  /* Mobile */
+  @media (max-width: 480px) {
+    body { padding: 16px 12px 40px; }
+    .header-card { padding: 24px 20px 20px; }
+    .header-card h1 { font-size: 22px; }
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .audit-card { flex-direction: column; gap: 14px; }
+    .preview-strip { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .preview-scores { gap: 16px; }
+    .btn { padding: 10px 16px; font-size: 12px; }
+    .cta-row { width: 100%; }
+    .btn { flex: 1; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<a class="home-link" href="index.html">← 返回首页</a>
+<select class="theme-btn" id="themeSel" onchange="setTheme(this.value)" aria-label="切换主题">
+  <option value="gold-light">黑金 · 浅色</option>
+  <option value="gold-dark">黑金 · 深色</option>
+  <option value="blue-light">科技蓝 · 浅色</option>
+  <option value="blue-dark">科技蓝 · 深色</option>
+</select>
+
+<div class="wrapper">
+
+  <!-- Header -->
+  <div class="header-card">
+    <div class="eyebrow">AI-Native Product Design</div>
+    <h1>智能体体验设计原则</h1>
+    <p class="subtitle">从 GUI 时代的信息架构到 Agent 时代的意图协作——探索让人与 AI 协同更可信、可控、可持续的设计范式。</p>
+    <div class="header-meta">
+      <span class="meta-tag">9 大原则</span>
+      <span class="meta-tag">24 个场景</span>
+      <span class="meta-tag">交互原型演示</span>
+    </div>
+  </div>
+
+  <!-- Principles grid -->
+  <div class="section-label">9 大设计原则</div>
+  <div class="grid">
+    <div class="p-card">
+      <span class="p-icon">🔍</span>
+      <div class="p-name">透明可信</div>
+      <div class="p-desc">将技术行为翻译为可理解的人类语言</div>
+      <div class="p-count">4 个场景</div>
+    </div>
+    <div class="p-card">
+      <span class="p-icon">🎛️</span>
+      <div class="p-name">用户可控</div>
+      <div class="p-desc">可见的上下文、细粒度权限、随时可打断</div>
+      <div class="p-count">3 个场景</div>
+    </div>
+    <div class="p-card">
+      <span class="p-icon">🔄</span>
+      <div class="p-name">人在回路</div>
+      <div class="p-desc">生成式可交互 UI 让数据采集自然发生</div>
+      <div class="p-count">3 个场景</div>
+    </div>
+    <div class="p-card">
+      <span class="p-icon">🌱</span>
+      <div class="p-name">渐进式信任</div>
+      <div class="p-desc">信心指示器 + 来源溯源，逐步开放自动化</div>
+      <div class="p-count">3 个场景</div>
+    </div>
+    <div class="p-card">
+      <span class="p-icon">🔗</span>
+      <div class="p-name">上下文连续性</div>
+      <div class="p-desc">跨会话保持任务状态，不让历史成为负担</div>
+      <div class="p-count">2 个场景</div>
+    </div>
+    <div class="p-card">
+      <span class="p-icon">📦</span>
+      <div class="p-name">产物可追溯</div>
+      <div class="p-desc">幂等工具设计 + 事务回滚，错误不造成永久损失</div>
+      <div class="p-count">2 个场景</div>
+    </div>
+    <div class="p-card">
+      <span class="p-icon">🧠</span>
+      <div class="p-name">低认知负担</div>
+      <div class="p-desc">渐进式信息揭露，目标锚点持久展示</div>
+      <div class="p-count">2 个场景</div>
+    </div>
+    <div class="p-card">
+      <span class="p-icon">✨</span>
+      <div class="p-name">个性化自适应</div>
+      <div class="p-desc">偏好自动提取，用户角色建模动态调整深度</div>
+      <div class="p-count">2 个场景</div>
+    </div>
+    <div class="p-card">
+      <span class="p-icon">🕐</span>
+      <div class="p-name">主动性与时机感</div>
+      <div class="p-desc">打扰预算、异步通知与主动建议的边界</div>
+      <div class="p-count">3 个场景</div>
+    </div>
+  </div>
+
+  <div class="cta-row">
+    <a class="btn btn-primary" href="https://d1bi5l1drdfzru.cloudfront.net/agent-ux-principles.html" target="_blank">
+      ↗ 查看完整原则 + 交互原型
+    </a>
+  </div>
+
+  <!-- Audit skill card -->
+  <div class="section-label" style="margin-top:4px">配套工具</div>
+  <div class="audit-card">
+    <div class="audit-icon-wrap">🔬</div>
+    <div class="audit-body">
+      <span class="audit-tag">✦ Cowork Skill</span>
+      <h3>Agent UX Audit</h3>
+      <p>上传你的产品截图，自动依据 9 大原则 × 24 个场景逐一评审，输出带评分、违反证据和修改建议的完整 HTML 报告。</p>
+      <div class="audit-features">
+        <span class="audit-feat">📸 截图上传</span>
+        <span class="audit-feat">📊 量化评分</span>
+        <span class="audit-feat">🔍 24 场景覆盖</span>
+        <span class="audit-feat">🖨️ 自包含报告</span>
+        <span class="audit-feat">🌙 深色模式</span>
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://skills.kingdee.com/skills/1352" target="_blank">
+          ↓ 下载 Skill
+        </a>
+        <a class="btn btn-secondary" href="https://d1bi5l1drdfzru.cloudfront.net/agent-ux-principles.html" target="_blank">
+          了解原则体系
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sample report preview -->
+  <div class="preview-strip">
+    <div class="preview-scores">
+      <div class="score-chip"><div class="num" style="color:#ef4444">7</div><div class="lbl">🔴 严重</div></div>
+      <div class="score-chip"><div class="num" style="color:#f59e0b">9</div><div class="lbl">🟡 中等</div></div>
+      <div class="score-chip"><div class="num" style="color:#22c55e">6</div><div class="lbl">🟢 轻微</div></div>
+    </div>
+    <div class="preview-text">
+      <div class="title">报告示例 · Lingee AI 开发平台</div>
+      <div class="desc">4 张截图 · 识别出术语翻译层、任务中断控制、执行步骤可读性等核心问题</div>
+    </div>
+    <div class="verdict fail">✗ 发现严重问题</div>
+  </div>
+
+  <div class="footer-note">AI-Native Product Design · 智能体体验设计工作坊出品</div>
+
+</div>
+
+<script>
+const TK = 'blog-v4-theme';
+function setTheme(v){
+  var parts = v.split('-');
+  document.documentElement.setAttribute('data-palette', parts[0]);
+  document.documentElement.setAttribute('data-theme', parts[1]);
+  try { localStorage.setItem(TK, v); } catch(e){}
+  var sel = document.getElementById('themeSel');
+  if(sel) sel.value = v;
+}
+(function(){ var v='gold-light'; try { v = localStorage.getItem(TK) || 'gold-light'; } catch(e){} setTheme(v); })();
+</script>
+</body>
+</html>
